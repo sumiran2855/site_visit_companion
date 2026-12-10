@@ -1290,7 +1290,7 @@ export class PdfService {
     }
 
     const base = API_CONFIG.BASE_URL;
-    const prodBackend = process.env.NEXT_PUBLIC_API_URL || "https://sitevisit-api.prod.ecpower.net/api";
+    const prodBackend = process.env.NEXT_PUBLIC_API_URL || "";
     const rawToken = shareToken ? null : TokenHelper.getToken();
     const isRealJwt = rawToken && !rawToken.startsWith("demo_");
     const authToken = isRealJwt ? rawToken : null;

@@ -53,19 +53,28 @@ export default function AdminHubPage() {
 
   const openApproveModal = (req: PendingAccessRequest) => {
     setApproveTarget(req);
-    const matchedComp = companies.find(
-      (c) =>
-        c.name.trim().toLowerCase() === req.requestedCompany.trim().toLowerCase() ||
-        c.id === user?.companyId
-    );
-    setAssignedCompanyId(matchedComp?.id || user?.companyId || companies[0]?.id || "");
+    const reqName = (req.requestedCompany || "").trim();
+    const matchedComp = reqName
+      ? companies.find((c) => c.name.trim().toLowerCase() === reqName.toLowerCase())
+      : undefined;
+    if (matchedComp) {
+      setAssignedCompanyId(matchedComp.id);
+    } else if (reqName) {
+      setAssignedCompanyId(`pending-${reqName}`);
+    } else {
+      setAssignedCompanyId(user?.companyId || companies[0]?.id || "");
+    }
     setAssignedRole("user");
   };
 
   const handleConfirmApprove = async () => {
     if (!approveTarget) return;
     const selectedCompany = companies.find((c) => c.id === assignedCompanyId);
-    const companyName = selectedCompany?.name || approveTarget.requestedCompany;
+    const companyName =
+      selectedCompany?.name ||
+      (assignedCompanyId.startsWith("pending-")
+        ? assignedCompanyId.slice("pending-".length)
+        : approveTarget.requestedCompany);
     await handleApproveConfirm(
       approveTarget.id,
       assignedCompanyId,
@@ -377,6 +386,19 @@ export default function AdminHubPage() {
                   onChange={(e) => setAssignedCompanyId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-sm bg-transparent"
                 >
+                  {approveTarget.requestedCompany?.trim() &&
+                    !companies.some(
+                      (c) =>
+                        c.name.trim().toLowerCase() ===
+                        approveTarget.requestedCompany.trim().toLowerCase()
+                    ) && (
+                      <option
+                        value={`pending-${approveTarget.requestedCompany.trim()}`}
+                        className="dark:bg-zinc-900"
+                      >
+                        {approveTarget.requestedCompany.trim()} ({t("users.newOrganization", "New")})
+                      </option>
+                    )}
                   {companies.map((c) => (
                     <option key={c.id} value={c.id} className="dark:bg-zinc-900">
                       {c.name}

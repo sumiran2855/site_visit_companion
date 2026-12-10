@@ -70,7 +70,7 @@ export class SharedVisitService {
       throw new Error("Missing share identifier");
     }
 
-    const prodBackend = process.env.NEXT_PUBLIC_API_URL || "https://sitevisit-api.prod.ecpower.net/api";
+    const prodBackend = process.env.NEXT_PUBLIC_API_URL || "";
     const base = API_CONFIG.BASE_URL;
     const isLocal = base.includes("localhost") || base.includes("127.0.0.1");
     const candidateBases = Array.from(new Set([isLocal ? prodBackend : base, prodBackend]));

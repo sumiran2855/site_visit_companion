@@ -564,9 +564,31 @@ export class AdminService {
     companyId: string,
     companyName: string
   ): Promise<boolean> {
+    let resolvedCompanyId = companyId;
+    if (companyId.startsWith("pending-") || companyId.startsWith("comp-")) {
+      const companies = await this.listCompanies();
+      const existing = companies.find(
+        (c) => c.name.trim().toLowerCase() === companyName.trim().toLowerCase()
+      );
+      if (existing) {
+        resolvedCompanyId = existing.id;
+      } else if (companyName.trim()) {
+        try {
+          const created = await this.createCompany({ name: companyName.trim() });
+          if (created?.id) resolvedCompanyId = created.id;
+        } catch {
+          const fresh = await this.listCompanies();
+          const found = fresh.find(
+            (c) => c.name.trim().toLowerCase() === companyName.trim().toLowerCase()
+          );
+          if (found) resolvedCompanyId = found.id;
+        }
+      }
+    }
+
     const http = HttpClient.getInstance();
     try {
-      await http.patch(API_CONFIG.ENDPOINTS.ADMIN.MOVE_COMPANY(userId), { companyId });
+      await http.patch(API_CONFIG.ENDPOINTS.ADMIN.MOVE_COMPANY(userId), { companyId: resolvedCompanyId });
     } catch {
       try {
         const headers = getSupabaseHeaders({
@@ -578,7 +600,7 @@ export class AdminService {
           method: "PATCH",
           headers,
           body: JSON.stringify({
-            company_id: companyId,
+            company_id: resolvedCompanyId,
             updated_at: new Date().toISOString(),
           }),
         });
@@ -586,9 +608,9 @@ export class AdminService {
         const userEmail = pRows[0]?.email ? String(pRows[0].email).trim().toLowerCase() : null;
 
         // 2. Append email to new company's allowed_email_domains
-        if (userEmail && companyId) {
+        if (userEmail && resolvedCompanyId) {
           const compRes = await fetch(
-            `${API_CONFIG.SUPABASE_URL}/rest/v1/companies?id=eq.${encodeURIComponent(companyId)}`,
+            `${API_CONFIG.SUPABASE_URL}/rest/v1/companies?id=eq.${encodeURIComponent(resolvedCompanyId)}`,
             { headers }
           );
           if (compRes.ok) {
@@ -600,7 +622,7 @@ export class AdminService {
               if (!currentDomains.some((d: string) => d.toLowerCase() === userEmail)) {
                 const newDomains = [...currentDomains, userEmail];
                 await fetch(
-                  `${API_CONFIG.SUPABASE_URL}/rest/v1/companies?id=eq.${encodeURIComponent(companyId)}`,
+                  `${API_CONFIG.SUPABASE_URL}/rest/v1/companies?id=eq.${encodeURIComponent(resolvedCompanyId)}`,
                   {
                     method: "PATCH",
                     headers,
@@ -616,7 +638,7 @@ export class AdminService {
                 if (cachedCompStr) {
                   try {
                     const compList: Company[] = JSON.parse(cachedCompStr);
-                    const cIdx = compList.findIndex((c) => c.id === companyId);
+                    const cIdx = compList.findIndex((c) => c.id === resolvedCompanyId);
                     if (cIdx >= 0) {
                       compList[cIdx].allowedEmailDomains = newDomains;
                       setStorageItem(CACHE_KEY_COMPANIES, JSON.stringify(compList));
@@ -636,7 +658,7 @@ export class AdminService {
     if (cached) {
       const members: User[] = JSON.parse(cached);
       const updated = members.map((m) =>
-        m.id === userId ? { ...m, companyId, companyName } : m
+        m.id === userId ? { ...m, companyId: resolvedCompanyId, companyName } : m
       );
       setStorageItem(CACHE_KEY_MEMBERS, JSON.stringify(updated));
     }

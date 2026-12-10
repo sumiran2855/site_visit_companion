@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   Check,
@@ -38,6 +38,8 @@ export default function AdminUsersPage() {
     isRefreshing,
     onRefresh,
     companies,
+    members,
+    pendingRequests,
     filteredMembers,
     filteredRequests,
     companyPills,
@@ -67,14 +69,50 @@ export default function AdminUsersPage() {
   const [newRole, setNewRole] = useState<UserRole>("user");
   const [newCompanyId, setNewCompanyId] = useState("");
 
+  // Combined organization options for Move dropdown (existing companies + any requested companies not yet created)
+  const moveCompanyOptions = useMemo(() => {
+    const options: Array<{ id: string; name: string; isNew?: boolean }> = companies.map((c) => ({
+      id: c.id,
+      name: c.name,
+    }));
+    const existingNames = new Set(companies.map((c) => c.name.trim().toLowerCase()));
+
+    const addRequested = (name?: string | null) => {
+      const trimmed = name?.trim();
+      if (!trimmed) return;
+      const lower = trimmed.toLowerCase();
+      if (!existingNames.has(lower)) {
+        existingNames.add(lower);
+        options.push({
+          id: `pending-${trimmed}`,
+          name: trimmed,
+          isNew: true,
+        });
+      }
+    };
+
+    members.forEach((m) => {
+      addRequested(m.requestedCompany);
+      addRequested(m.companyName);
+    });
+    pendingRequests.forEach((r) => addRequested(r.requestedCompany));
+
+    return options.sort((a, b) => a.name.localeCompare(b.name));
+  }, [companies, members, pendingRequests]);
+
   const openApprove = (req: PendingAccessRequest) => {
     setApproveTarget(req);
-    const matched = companies.find(
-      (c) =>
-        c.name.trim().toLowerCase() === req.requestedCompany.trim().toLowerCase() ||
-        c.id === user?.companyId
-    );
-    setAssignedCompanyId(matched?.id || user?.companyId || companies[0]?.id || "");
+    const reqName = (req.requestedCompany || "").trim();
+    const matched = reqName
+      ? companies.find((c) => c.name.trim().toLowerCase() === reqName.toLowerCase())
+      : undefined;
+    if (matched) {
+      setAssignedCompanyId(matched.id);
+    } else if (reqName) {
+      setAssignedCompanyId(`pending-${reqName}`);
+    } else {
+      setAssignedCompanyId(user?.companyId || companies[0]?.id || "");
+    }
     setAssignedRole("user");
   };
 
@@ -85,16 +123,21 @@ export default function AdminUsersPage() {
 
   const openMoveCompany = (m: User) => {
     setMoveTarget(m);
-    setNewCompanyId(m.companyId || companies[0]?.id || "");
+    setNewCompanyId(m.companyId || moveCompanyOptions[0]?.id || "");
   };
 
   const confirmApprove = async () => {
     if (!approveTarget) return;
     const selected = companies.find((c) => c.id === assignedCompanyId);
+    const companyName =
+      selected?.name ||
+      (assignedCompanyId.startsWith("pending-")
+        ? assignedCompanyId.slice("pending-".length)
+        : approveTarget.requestedCompany);
     await handleApproveConfirm(
       approveTarget.id,
       assignedCompanyId,
-      selected?.name || approveTarget.requestedCompany,
+      companyName,
       assignedRole
     );
     setApproveTarget(null);
@@ -114,8 +157,13 @@ export default function AdminUsersPage() {
 
   const confirmMove = async () => {
     if (!moveTarget) return;
-    const selected = companies.find((c) => c.id === newCompanyId);
-    await handleMoveConfirm(moveTarget.id, newCompanyId, selected?.name || "Company");
+    const selected = moveCompanyOptions.find((c) => c.id === newCompanyId);
+    const companyName =
+      selected?.name ||
+      (newCompanyId.startsWith("pending-")
+        ? newCompanyId.slice("pending-".length)
+        : "Company");
+    await handleMoveConfirm(moveTarget.id, newCompanyId, companyName);
     setMoveTarget(null);
   };
 
@@ -498,6 +546,19 @@ export default function AdminUsersPage() {
                   onChange={(e) => setAssignedCompanyId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-sm bg-transparent"
                 >
+                  {approveTarget.requestedCompany?.trim() &&
+                    !companies.some(
+                      (c) =>
+                        c.name.trim().toLowerCase() ===
+                        approveTarget.requestedCompany.trim().toLowerCase()
+                    ) && (
+                      <option
+                        value={`pending-${approveTarget.requestedCompany.trim()}`}
+                        className="dark:bg-zinc-900"
+                      >
+                        {approveTarget.requestedCompany.trim()} ({t("users.newOrganization", "New")})
+                      </option>
+                    )}
                   {companies.map((c) => (
                     <option key={c.id} value={c.id} className="dark:bg-zinc-900">
                       {c.name}
@@ -711,9 +772,9 @@ export default function AdminUsersPage() {
                 onChange={(e) => setNewCompanyId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-sm bg-transparent"
               >
-                {companies.map((c) => (
+                {moveCompanyOptions.map((c) => (
                   <option key={c.id} value={c.id} className="dark:bg-zinc-900">
-                    {c.name}
+                    {c.isNew ? `${c.name} (${t("users.newOrganization", "New")})` : c.name}
                   </option>
                 ))}
               </select>

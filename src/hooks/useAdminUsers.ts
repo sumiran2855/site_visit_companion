@@ -125,9 +125,12 @@ export function useAdminUsers() {
   // Unique list of company names for filtering pills
   const companyPills = useMemo(() => {
     const set = new Set<string>();
-    companies.forEach((c) => c.name && set.add(c.name));
-    members.forEach((m) => m.companyName && set.add(m.companyName));
-    pendingRequests.forEach((r) => r.requestedCompany && set.add(r.requestedCompany));
+    companies.forEach((c) => c.name?.trim() && set.add(c.name.trim()));
+    members.forEach((m) => {
+      if (m.companyName?.trim()) set.add(m.companyName.trim());
+      if (m.requestedCompany?.trim()) set.add(m.requestedCompany.trim());
+    });
+    pendingRequests.forEach((r) => r.requestedCompany?.trim() && set.add(r.requestedCompany.trim()));
     return Array.from(set).sort();
   }, [companies, members, pendingRequests]);
 
@@ -138,7 +141,7 @@ export function useAdminUsers() {
 
       if (selectedCompanyFilter !== "all") {
         const targetComp = companies.find(
-          (c) => c.name.toLowerCase() === selectedCompanyFilter.toLowerCase()
+          (c) => c.name.trim().toLowerCase() === selectedCompanyFilter.trim().toLowerCase()
         );
         const compId = member.companyId?.toLowerCase();
         if (targetComp && compId) {
@@ -149,13 +152,22 @@ export function useAdminUsers() {
             (compId ? companies.find((c) => c.id.toLowerCase() === compId)?.name : null) ||
             member.requestedCompany;
 
-          const matches = AdminService.matchesCompany(
+          const matchesAssigned = AdminService.matchesCompany(
             mCompName,
             selectedCompanyFilter,
             targetComp?.id,
             companies
           );
-          if (!matches) return false;
+          const matchesRequested =
+            !targetComp &&
+            Boolean(member.requestedCompany) &&
+            AdminService.matchesCompany(
+              member.requestedCompany,
+              selectedCompanyFilter,
+              undefined,
+              companies
+            );
+          if (!matchesAssigned && !matchesRequested) return false;
         }
       }
 
