@@ -1,0 +1,9 @@
+version: 1
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: "taskdef.json"
+        LoadBalancerInfo:
+          ContainerName: "site-visit-companion-admin--container"
+          ContainerPort: 3000

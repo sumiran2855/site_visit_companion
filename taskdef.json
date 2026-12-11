@@ -1,0 +1,79 @@
+{
+  "containerDefinitions": [
+    {
+      "name": "site-visit-companion-admin--container",
+      "image": "<IMAGE1_NAME>",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3000"
+        },
+        {
+          "name": "NEXT_PUBLIC_API_URL",
+          "value": "https://sitevisit-api.prod.ecpower.net/api"
+        },
+        {
+          "name": "NEXT_PUBLIC_SUPABASE_URL",
+          "value": "https://loilxmrdnvwvfykfbztg.supabase.co"
+        },
+        {
+          "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvaWx4bXJkbnZ3dmZ5a2ZienRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyMjIwMzYsImV4cCI6MjEwNTc5ODAzNn0.7izYIfQVXFepva7PRUHrBrwHtS_hz7Ahnv69W9DcBuE"
+        },
+        {
+          "name": "SUPABASE_SERVICE_ROLE_KEY",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvaWx4bXJkbnZ3dmZ5a2ZienRnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MDIyMjAzNiwiZXhwIjoyMTA1Nzk4MDM2fQ.vmdGBR48B2nJp3u314XKlIa3quJfaq-N0iMlQaG0fRs"
+        },
+        {
+          "name": "R2_ACCOUNT_ID",
+          "value": "042c2a93d9bbcb294c87d69d053e7a6a"
+        },
+        {
+          "name": "R2_ACCESS_KEY_ID",
+          "value": "17ac6e89122dd689652c211529370079"
+        },
+        {
+          "name": "R2_SECRET_ACCESS_KEY",
+          "value": "f5d098257ba5e2d9ee20a4af139fad0b3e0b6cb318ca23fd8c3ab40cd9b3e851"
+        },
+        {
+          "name": "R2_BUCKET_NAME",
+          "value": "ec-power-site-visit"
+        },
+        {
+          "name": "R2_ENDPOINT",
+          "value": "https://042c2a93d9bbcb294c87d69d053e7a6a.r2.cloudflarestorage.com"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/site-visit-companion-admin-task",
+          "awslogs-region": "eu-west-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ],
+  "family": "site-visit-companion-admin-task",
+  "taskRoleArn": "arn:aws:iam::108782080376:role/ecsTaskExecutionRole",
+  "executionRoleArn": "arn:aws:iam::108782080376:role/ecsTaskExecutionRole",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "512",
+  "memory": "1024"
+}

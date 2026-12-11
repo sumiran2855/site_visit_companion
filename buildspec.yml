@@ -1,0 +1,36 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region eu-west-1 | docker login --username AWS --password-stdin 108782080376.dkr.ecr.eu-west-1.amazonaws.com
+      - export REPO_URI=108782080376.dkr.ecr.eu-west-1.amazonaws.com/site-visit-companion-admin
+      - export IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+  build:
+    commands:
+      - echo Build started on `date`
+      - echo Building the Docker image with production arguments...
+      - >
+        docker build
+        --build-arg NEXT_PUBLIC_API_URL=https://sitevisit-api.prod.ecpower.net/api
+        --build-arg NEXT_PUBLIC_SUPABASE_URL=https://loilxmrdnvwvfykfbztg.supabase.co
+        --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvaWx4bXJkbnZ3dmZ5a2ZienRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyMjIwMzYsImV4cCI6MjEwNTc5ODAzNn0.7izYIfQVXFepva7PRUHrBrwHtS_hz7Ahnv69W9DcBuE
+        -t site-visit-companion-admin -f dockerfile .
+      - docker tag site-visit-companion-admin:latest $REPO_URI:$IMAGE_TAG
+      - docker tag site-visit-companion-admin:latest $REPO_URI:latest
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Pushing the Docker images to ECR...
+      - docker push $REPO_URI:$IMAGE_TAG
+      - docker push $REPO_URI:latest
+      - echo Writing image definitions file...
+      - echo '[{"name":"site-visit-companion-admin--container","imageUri":"'"$REPO_URI:$IMAGE_TAG"'"}]' > imagedefinitions.json
+      - cat imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
+    - appspec.yaml
+    - taskdef.json
