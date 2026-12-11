@@ -9,7 +9,7 @@
     "cardBadge": "Adminportal",
     "title": "Log ind",
     "description": {
-      "lead": "Centraliseret administrationsstyring for ECP Site Visit. Kun for autoriserede ",
+      "lead": "Centraliseret administrationsstyring for EC POWER Site Visit. Kun for autoriserede ",
       "superAdmins": "Super-administratorer",
       "tail": "."
     },

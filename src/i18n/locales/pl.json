@@ -9,7 +9,7 @@
     "cardBadge": "Portal administratora",
     "title": "Zaloguj się",
     "description": {
-      "lead": "Scentralizowane zarządzanie administracyjne dla ECP Site Visit. Wyłącznie dla autoryzowanych ",
+      "lead": "Scentralizowane zarządzanie administracyjne dla EC Power Site Visit. Wyłącznie dla autoryzowanych ",
       "superAdmins": "Super Administratorów",
       "tail": "."
     },

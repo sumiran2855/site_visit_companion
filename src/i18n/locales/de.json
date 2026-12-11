@@ -9,7 +9,7 @@
     "cardBadge": "Admin-Portal",
     "title": "Anmelden",
     "description": {
-      "lead": "Zentrales Verwaltungsmanagement für ECP Site Visit. Nur für autorisierte ",
+      "lead": "Zentrales Verwaltungsmanagement für EC Power Site Visit. Nur für autorisierte ",
       "superAdmins": "Super-Admins",
       "tail": "."
     },

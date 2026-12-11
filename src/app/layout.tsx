@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ECP Site Visit",
+  title: "EC Power Site Visit",
   description:
-    "ECP Site Visit Checklist — Project intake, field survey documentation, cloud sync, and report generation.",
+    "EC Power Site Visit Checklist — Project intake, field survey documentation, cloud sync, and report generation.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

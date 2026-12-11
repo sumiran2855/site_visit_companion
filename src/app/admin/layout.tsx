@@ -37,7 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Zap className="size-8 text-amber-400 fill-current animate-pulse" />
         </div>
         <h2 className="text-xl font-black tracking-widest text-white mb-1">
-          {t("header.brand", "EC POWER")}
+          {t("header.brand", "EC POWER Site Visit")}
         </h2>
         <p className="text-[11px] font-bold tracking-widest uppercase text-amber-400 mb-6">
           {t("navbar.adminConsole", "Admin Console")}
